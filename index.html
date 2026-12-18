@@ -61,6 +61,8 @@
   .contact { margin: 16px auto 0; max-width: 460px; text-align: center; background: rgba(255,255,255,.05); border: 1px solid #4a4234; border-radius: 16px; padding: 16px; }
   .contact .mail { font-size: 1.1rem; font-weight: 800; color: #e8b64c; word-break: break-all; }
   .contact .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .linktree { display: block; width: fit-content; margin: 18px auto 0; color: #e8b64c; font-weight: 800; text-decoration: none; border: 1px solid #4a4234; border-radius: 999px; padding: 11px 24px; background: rgba(255,255,255,.05); }
+  .linktree:hover { border-color: #e8b64c; }
   .contact button, .contact a { background: rgba(255,255,255,.08); color: #f7f2e7; border: 1px solid #4a4234; border-radius: 999px; padding: 9px 18px; font-size: .95rem; font-weight: 700; cursor: pointer; text-decoration: none; }
   .meta { color: #ddd5c3; margin-top: 10px; line-height: 1.55; font-size: .98rem; }
   .meta b { color: #e8b64c; font-weight: 700; }
@@ -134,6 +136,7 @@ const all = [{"date_debut": "2026-05-23", "date_fin": "2026-05-23", "evenement":
   document.getElementById("dates").innerHTML =
     "<h2>Prochaines dates</h2>" + (upcoming.length ? upcoming.map(card).join("") : "<p>Pas de date annoncée pour le moment, revenez bientôt !</p>") +
     '<button class="cta" id="ctaBtn" type="button">Nous proposer une date</button>' +
+    '<a class="linktree" href="https://linktr.ee/the.tertons" target="_blank" rel="noopener">Toutes nos plateformes</a>' +
     '<div class="contact" id="contactBox" hidden><div>Écrivez-nous à</div><div class="mail">the.tertons@gmail.com</div><div class="row"><button id="copyBtn" type="button">Copier l\'adresse</button><a href="mailto:the.tertons@gmail.com?subject=Proposition%20de%20date%20pour%20The%20Terton%27s">Ouvrir mon e-mail</a></div></div>' +
     (past.length ? '<button class="toggle" id="pastToggle" type="button">Voir nos anciennes dates</button><div id="pastDates" hidden><h2>Dates passées</h2>' + past.map(card).join("") + "</div>" : "");
   const cta = document.getElementById("ctaBtn");
