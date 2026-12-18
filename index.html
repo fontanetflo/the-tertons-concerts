@@ -55,6 +55,9 @@
   .passee { background: #3a362e; color: #cfc6b2; }
   h2 { margin: 36px 0 4px; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .08em; color: #e8b64c; }
   .card.past { opacity: .72; }
+  .toggle { display: block; margin: 34px auto 0; background: rgba(255,255,255,.06); color: #f7f2e7; border: 1px solid #4a4234; border-radius: 999px; padding: 11px 24px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .toggle:hover { border-color: #e8b64c; color: #e8b64c; }
+  .cta { display: block; width: fit-content; margin: 26px auto 0; background: linear-gradient(92deg, #e8b64c, #d96b43); color: #171310; text-decoration: none; border-radius: 999px; padding: 13px 28px; font-size: 1.05rem; font-weight: 800; }
   .meta { color: #ddd5c3; margin-top: 10px; line-height: 1.55; font-size: .98rem; }
   .meta b { color: #e8b64c; font-weight: 700; }
   footer { color: #9a937f; font-size: .92rem; margin-top: 34px; line-height: 1.7; text-align: center; }
@@ -101,8 +104,9 @@ function parseCSV(text) {
 }
 const all = [{"date_debut": "2026-05-23", "date_fin": "2026-05-23", "evenement": "Concert privé", "lieu": "Isère (38)", "statut": "passee"}, {"date_debut": "2026-05-29", "date_fin": "2026-05-29", "evenement": "Saint Rock Bar", "lieu": "Sévrier (74)", "statut": "passee"}, {"date_debut": "2026-06-13", "date_fin": "2026-06-13", "evenement": "Fête de la musique", "lieu": "Artemare (01)", "statut": "passee"}, {"date_debut": "2026-06-19", "date_fin": "2026-06-19", "evenement": "Fête de la musique", "lieu": "Cruseilles (74)", "statut": "passee"}, {"date_debut": "2026-06-21", "date_fin": "2026-06-21", "evenement": "Fête de la musique", "lieu": "Belley (01)", "statut": "passee"}, {"date_debut": "2026-07-02", "date_fin": "2026-07-02", "evenement": "Concert privé", "lieu": "Genève (CH)", "statut": "passee"}, {"date_debut": "2026-12-04", "date_fin": "2026-12-04", "evenement": "Téléthon", "lieu": "Cuvat", "statut": "passee"}, {"date_debut": "2026-12-12", "date_fin": "2026-12-12", "evenement": "Soirée huîtres & concert", "lieu": "Contamine-Sarzin", "statut": "passee"}, {"date_debut": "2027-06-05", "date_fin": "2027-06-05", "evenement": "Zik'en Butte", "lieu": "Seynod", "statut": "en_attente"}, {"date_debut": "2027-06-12", "date_fin": "2027-06-12", "evenement": "Fête estivale", "lieu": "Cuvat", "statut": "confirmee"}, {"date_debut": "2027-06-19", "date_fin": "2027-06-19", "evenement": "Fête de la musique", "lieu": "Ruffieux", "statut": "en_attente"}, {"date_debut": "2027-06-26", "date_fin": "2027-06-26", "evenement": "Concert", "lieu": "À préciser", "statut": "en_attente"}];
   (() => {
-  const upcoming = all.filter(d => d.statut === 'confirmee' || d.statut === 'en_attente');
-  const past = all.filter(d => d.statut === 'passee').reverse();
+  const today = new Date(); today.setHours(0,0,0,0);
+  const upcoming = all.filter(d => (d.statut === 'confirmee' || d.statut === 'en_attente') && new Date((d.date_fin || d.date_debut) + "T23:59:59") >= today);
+  const past = all.filter(d => d.statut === 'passee' || ((d.statut === 'confirmee' || d.statut === 'en_attente') && new Date((d.date_fin || d.date_debut) + "T23:59:59") < today)).reverse();
   const counts = {};
   upcoming.forEach(d => counts[d.statut] = (counts[d.statut] || 0) + 1);
   document.getElementById("chips").innerHTML =
@@ -124,8 +128,15 @@ const all = [{"date_debut": "2026-05-23", "date_fin": "2026-05-23", "evenement":
       </div></section>`;
   };
   document.getElementById("dates").innerHTML =
-    "<h2>Dates à venir</h2>" + upcoming.map(card).join("") +
-    (past.length ? "<h2>Dates passées</h2>" + past.map(card).join("") : "");
+    "<h2>Prochaines dates</h2>" + (upcoming.length ? upcoming.map(card).join("") : "<p>Pas de date annoncée pour le moment, revenez bientôt !</p>") +
+    '<a class="cta" href="mailto:the.tertons@gmail.com?subject=Proposition%20de%20date%20pour%20The%20Terton%27s">Nous proposer une date</a>' +
+    (past.length ? '<button class="toggle" id="pastToggle" type="button">Voir nos anciennes dates</button><div id="pastDates" hidden><h2>Dates passées</h2>' + past.map(card).join("") + "</div>" : "");
+  const toggle = document.getElementById("pastToggle");
+  if (toggle) toggle.addEventListener("click", () => {
+    const box = document.getElementById("pastDates");
+    box.hidden = !box.hidden;
+    toggle.textContent = box.hidden ? "Voir nos anciennes dates" : "Masquer nos anciennes dates";
+  });
 })();
 </script>
 </body>
