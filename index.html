@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Terton's — Nos dates de concert</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin: 0; color: #f7f2e7;
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(232,182,76,.35), transparent 60%),
+      radial-gradient(700px 380px at -10% 220px, rgba(190,60,40,.28), transparent 60%),
+      linear-gradient(180deg, #171310, #0f0d0b 55%);
+    min-height: 100vh; padding: 0 16px 56px;
+  }
+  main { max-width: 920px; margin: 0 auto; }
+  header { text-align: center; padding: 52px 8px 30px; }
+  .logo { width: min(480px, 92vw); height: auto; display: block; margin: 0 auto 6px; border-radius: 18px; }
+  .kicker { letter-spacing: .35em; text-transform: uppercase; font-size: .78rem; color: #e8b64c; font-weight: 700; }
+  h1 {
+    margin: 10px 0 6px; font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.02;
+    font-weight: 900; text-transform: uppercase; letter-spacing: .01em;
+    background: linear-gradient(92deg, #fff6e0, #e8b64c 55%, #d96b43);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: #cfc6b2; margin: 0; font-size: 1.05rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 26px 0 8px; }
+  .chip { border: 1px solid #4a4234; background: rgba(255,255,255,.05); border-radius: 999px; padding: 7px 16px; font-size: .92rem; }
+  .chip b { color: #e8b64c; }
+  .card {
+    display: flex; gap: 18px; align-items: stretch;
+    background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+    border: 1px solid #3d372c; border-radius: 18px;
+    padding: 18px; margin: 14px 0;
+    box-shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
+  .dateblock {
+    flex: 0 0 92px; text-align: center; border-radius: 14px; padding: 12px 6px;
+    background: linear-gradient(180deg, #2a241b, #1c1813); border: 1px solid #4a4234;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .day { font-size: 1.9rem; font-weight: 900; line-height: 1; color: #fff6e0; }
+  .month { text-transform: uppercase; letter-spacing: .18em; font-size: .78rem; color: #e8b64c; margin-top: 5px; font-weight: 700; }
+  .year { color: #9a937f; font-size: .85rem; margin-top: 2px; }
+  .body { flex: 1; min-width: 0; }
+  .top { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .event { font-size: 1.3rem; font-weight: 800; }
+  .lieu { color: #cfc6b2; font-size: 1.05rem; }
+  .badge { margin-left: auto; padding: 4px 14px; border-radius: 999px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+  .confirmee { background: #1e5c38; color: #d8ffe6; }
+  .en_attente { background: #6b5510; color: #ffeebd; }
+  .a_relancer { background: #7a2d1a; color: #ffd9cf; }
+  .passee { background: #3a362e; color: #cfc6b2; }
+  h2 { margin: 36px 0 4px; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .08em; color: #e8b64c; }
+  .card.past { opacity: .72; }
+  .meta { color: #ddd5c3; margin-top: 10px; line-height: 1.55; font-size: .98rem; }
+  .meta b { color: #e8b64c; font-weight: 700; }
+  footer { color: #9a937f; font-size: .92rem; margin-top: 34px; line-height: 1.7; text-align: center; }
+  a { color: #e8b64c; }
+  @media (max-width: 560px) {
+    .card { flex-direction: column; gap: 12px; }
+    .dateblock { flex: none; flex-direction: row; gap: 10px; align-items: baseline; padding: 10px 14px; }
+    .month, .year { margin-top: 0; }
+    .badge { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">Rock · Pop-rock · Folk</div>
+    <img class="logo" src="logo.jpg" alt="The Terton's">
+    <p class="sub">Nos dates de concert</p>
+    <div class="chips" id="chips"></div>
+  </header>
+  <div id="dates">Chargement des dates…</div>
+  <footer>
+    Les dates « en attente de confirmation » sont en cours de validation avec les organisateurs.<br>
+    Retrouvez-nous sur <a href="https://www.instagram.com/the.tertons/">Instagram @the.tertons</a>
+  </footer>
+</main>
+<script>
+const labels = { confirmee: "Confirmée", en_attente: "En attente de confirmation", passee: "Passée" };
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
+}
+const all = [{"date_debut": "2026-05-23", "date_fin": "2026-05-23", "evenement": "Concert privé", "lieu": "Isère (38)", "statut": "passee"}, {"date_debut": "2026-05-29", "date_fin": "2026-05-29", "evenement": "Saint Rock Bar", "lieu": "Sévrier (74)", "statut": "passee"}, {"date_debut": "2026-06-13", "date_fin": "2026-06-13", "evenement": "Fête de la musique", "lieu": "Artemare (01)", "statut": "passee"}, {"date_debut": "2026-06-19", "date_fin": "2026-06-19", "evenement": "Fête de la musique", "lieu": "Cruseilles (74)", "statut": "passee"}, {"date_debut": "2026-06-21", "date_fin": "2026-06-21", "evenement": "Fête de la musique", "lieu": "Belley (01)", "statut": "passee"}, {"date_debut": "2026-07-02", "date_fin": "2026-07-02", "evenement": "Concert privé", "lieu": "Genève (CH)", "statut": "passee"}, {"date_debut": "2026-12-04", "date_fin": "2026-12-04", "evenement": "Téléthon", "lieu": "Cuvat", "statut": "passee"}, {"date_debut": "2026-12-12", "date_fin": "2026-12-12", "evenement": "Soirée huîtres & concert", "lieu": "Contamine-Sarzin", "statut": "passee"}, {"date_debut": "2027-06-05", "date_fin": "2027-06-05", "evenement": "Zik'en Butte", "lieu": "Seynod", "statut": "en_attente"}, {"date_debut": "2027-06-12", "date_fin": "2027-06-12", "evenement": "Fête estivale", "lieu": "Cuvat", "statut": "confirmee"}, {"date_debut": "2027-06-19", "date_fin": "2027-06-19", "evenement": "Fête de la musique", "lieu": "Ruffieux", "statut": "en_attente"}, {"date_debut": "2027-06-26", "date_fin": "2027-06-26", "evenement": "Concert", "lieu": "À préciser", "statut": "en_attente"}];
+  (() => {
+  const upcoming = all.filter(d => d.statut === 'confirmee' || d.statut === 'en_attente');
+  const past = all.filter(d => d.statut === 'passee').reverse();
+  const counts = {};
+  upcoming.forEach(d => counts[d.statut] = (counts[d.statut] || 0) + 1);
+  document.getElementById("chips").innerHTML =
+    `<span class="chip"><b>${upcoming.length}</b> dates à venir</span>` +
+    Object.keys(labels).filter(s => s !== 'passee' && counts[s])
+      .map(s => `<span class="chip"><b>${counts[s]}</b> ${labels[s].toLowerCase()}</span>`).join("");
+  const card = d => {
+    const start = new Date(d.date_debut + "T12:00:00");
+    const end = d.date_fin && d.date_fin !== d.date_debut ? new Date(d.date_fin + "T12:00:00") : null;
+    const day = end ? start.getDate() + "–" + end.getDate() : start.getDate();
+    const month = start.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+    return `<section class="card${d.statut === 'passee' ? ' past' : ''}">
+      <div class="dateblock"><div class="day">${day}</div>
+      <div class="month">${month}</div><div class="year">${start.getFullYear()}</div></div>
+      <div class="body">
+        <div class="top"><span class="event">${d.evenement}</span>
+        <span class="lieu">${d.lieu}</span>
+        <span class="badge ${d.statut}">${labels[d.statut] || d.statut}</span></div>
+      </div></section>`;
+  };
+  document.getElementById("dates").innerHTML =
+    "<h2>Dates à venir</h2>" + upcoming.map(card).join("") +
+    (past.length ? "<h2>Dates passées</h2>" + past.map(card).join("") : "");
+})();
+</script>
+</body>
+</html>
