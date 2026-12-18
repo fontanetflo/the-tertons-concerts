@@ -16,8 +16,9 @@
     min-height: 100vh; padding: 0 16px 56px;
   }
   main { max-width: 920px; margin: 0 auto; }
-  header { text-align: center; padding: 52px 8px 30px; }
-  .logo { width: min(480px, 92vw); height: auto; display: block; margin: 0 auto 6px; border-radius: 18px; }
+  header { text-align: center; padding: 36px 8px 30px; }
+  .photo { width: min(760px, 96vw); height: auto; display: block; margin: 14px auto 0; border-radius: 22px; border: 1px solid #4a4234; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .logo { width: min(340px, 78vw); height: auto; display: block; margin: -52px auto 6px; border-radius: 18px; position: relative; box-shadow: 0 12px 34px rgba(0,0,0,.6); }
   .kicker { letter-spacing: .35em; text-transform: uppercase; font-size: .78rem; color: #e8b64c; font-weight: 700; }
   h1 {
     margin: 10px 0 6px; font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.02;
@@ -80,6 +81,7 @@
 <main>
   <header>
     <div class="kicker">Rock · Pop-rock · Folk</div>
+    <img class="photo" src="groupe.jpg" alt="The Terton's au complet">
     <img class="logo" src="logo.jpg" alt="The Terton's">
     <p class="sub">Nos dates de concert</p>
     <div class="chips" id="chips"></div>
