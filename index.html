@@ -57,7 +57,11 @@
   .card.past { opacity: .72; }
   .toggle { display: block; margin: 34px auto 0; background: rgba(255,255,255,.06); color: #f7f2e7; border: 1px solid #4a4234; border-radius: 999px; padding: 11px 24px; font-size: 1rem; font-weight: 700; cursor: pointer; }
   .toggle:hover { border-color: #e8b64c; color: #e8b64c; }
-  .cta { display: block; width: fit-content; margin: 26px auto 0; background: linear-gradient(92deg, #e8b64c, #d96b43); color: #171310; text-decoration: none; border-radius: 999px; padding: 13px 28px; font-size: 1.05rem; font-weight: 800; }
+  .cta { display: block; width: fit-content; margin: 26px auto 0; background: linear-gradient(92deg, #e8b64c, #d96b43); color: #171310; text-decoration: none; border: 0; border-radius: 999px; padding: 13px 28px; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+  .contact { margin: 16px auto 0; max-width: 460px; text-align: center; background: rgba(255,255,255,.05); border: 1px solid #4a4234; border-radius: 16px; padding: 16px; }
+  .contact .mail { font-size: 1.1rem; font-weight: 800; color: #e8b64c; word-break: break-all; }
+  .contact .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .contact button, .contact a { background: rgba(255,255,255,.08); color: #f7f2e7; border: 1px solid #4a4234; border-radius: 999px; padding: 9px 18px; font-size: .95rem; font-weight: 700; cursor: pointer; text-decoration: none; }
   .meta { color: #ddd5c3; margin-top: 10px; line-height: 1.55; font-size: .98rem; }
   .meta b { color: #e8b64c; font-weight: 700; }
   footer { color: #9a937f; font-size: .92rem; margin-top: 34px; line-height: 1.7; text-align: center; }
@@ -129,8 +133,16 @@ const all = [{"date_debut": "2026-05-23", "date_fin": "2026-05-23", "evenement":
   };
   document.getElementById("dates").innerHTML =
     "<h2>Prochaines dates</h2>" + (upcoming.length ? upcoming.map(card).join("") : "<p>Pas de date annoncée pour le moment, revenez bientôt !</p>") +
-    '<a class="cta" href="mailto:the.tertons@gmail.com?subject=Proposition%20de%20date%20pour%20The%20Terton%27s">Nous proposer une date</a>' +
+    '<button class="cta" id="ctaBtn" type="button">Nous proposer une date</button>' +
+    '<div class="contact" id="contactBox" hidden><div>Écrivez-nous à</div><div class="mail">the.tertons@gmail.com</div><div class="row"><button id="copyBtn" type="button">Copier l\'adresse</button><a href="mailto:the.tertons@gmail.com?subject=Proposition%20de%20date%20pour%20The%20Terton%27s">Ouvrir mon e-mail</a></div></div>' +
     (past.length ? '<button class="toggle" id="pastToggle" type="button">Voir nos anciennes dates</button><div id="pastDates" hidden><h2>Dates passées</h2>' + past.map(card).join("") + "</div>" : "");
+  const cta = document.getElementById("ctaBtn");
+  if (cta) cta.addEventListener("click", () => { document.getElementById("contactBox").hidden = false; cta.hidden = true; });
+  const copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("the.tertons@gmail.com"); copyBtn.textContent = "Adresse copiée !"; }
+    catch (e) { copyBtn.textContent = "the.tertons@gmail.com"; }
+  });
   const toggle = document.getElementById("pastToggle");
   if (toggle) toggle.addEventListener("click", () => {
     const box = document.getElementById("pastDates");
